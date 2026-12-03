@@ -1,0 +1,5 @@
+GET /dashboard HTTP/1.1
+Host: lab.example.test
+User-Agent: curl/8.5.0
+Accept: */*
+x-middleware-subrequest: pages/_middleware:pages/_middleware:pages/_middleware:pages/_middleware:pages/_middleware

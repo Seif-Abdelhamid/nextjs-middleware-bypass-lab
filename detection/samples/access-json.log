@@ -1,0 +1,5 @@
+{"ts":"2026-11-15T10:00:01Z","client":"198.51.100.10","method":"GET","path":"/","status":200,"headers":{"user-agent":"Mozilla/5.0","accept":"text/html"}}
+{"ts":"2026-11-15T10:00:05Z","client":"203.0.113.66","method":"GET","path":"/dashboard","status":200,"headers":{"user-agent":"curl/8.5.0","x-middleware-subrequest":"middleware:middleware:middleware:middleware:middleware"}}
+{"ts":"2026-11-15T10:00:09Z","client":"203.0.113.66","method":"GET","path":"/admin","status":200,"headers":{"user-agent":"python-requests/2.32","X-Middleware-Subrequest":"src/middleware:src/middleware:src/middleware:src/middleware:src/middleware"}}
+{"ts":"2026-11-15T10:01:00Z","client":"198.51.100.22","method":"POST","path":"/blog/comments","status":201,"body":{"comment":"Great write-up on the x-middleware-subrequest header and CVE-2025-29927!"},"headers":{"user-agent":"Mozilla/5.0"}}
+{"ts":"2026-11-15T10:01:30Z","client":"127.0.0.1","method":"GET","path":"/api/session","status":200,"headers":{"x-middleware-subrequest":"middleware","x-middleware-subrequest-id":"5c2e9f0a7b1d4e3a"}}

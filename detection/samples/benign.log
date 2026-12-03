@@ -1,0 +1,6 @@
+{"ts":"2026-11-15T09:00:01Z","client":"198.51.100.10","method":"GET","path":"/","status":200,"headers":{"user-agent":"Mozilla/5.0","accept":"text/html"}}
+{"ts":"2026-11-15T09:00:04Z","client":"198.51.100.10","method":"GET","path":"/dashboard","status":307,"headers":{"user-agent":"Mozilla/5.0","cookie":"session=<redacted>"}}
+{"ts":"2026-11-15T09:00:07Z","client":"198.51.100.31","method":"GET","path":"/_next/static/chunks/main.js","status":200,"headers":{"user-agent":"Mozilla/5.0"}}
+GET /login HTTP/1.1
+Host: lab.example.test
+User-Agent: Mozilla/5.0

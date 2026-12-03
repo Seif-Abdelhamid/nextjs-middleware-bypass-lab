@@ -20,3 +20,6 @@ venv/
 .env
 .env.local
 *.log
+
+# Sample logs used by the tests and the Sigma rule must be committed
+!detection/samples/*.log
