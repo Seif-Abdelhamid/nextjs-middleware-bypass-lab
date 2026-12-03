@@ -214,3 +214,15 @@ pytest -q                        # everything
 Original discovery credited to **Allam Rachid ("zhero;")** and **Allam Yasser
 ("inzo_")**. This project is an independent reproduction and detection toolkit; it
 claims no new discovery.
+
+## SCA and DAST in CI
+
+The CI pipeline covers the three scanning stages an AppSec team runs on a web app:
+
+| Stage | Tool | What it checks here | Gate |
+|---|---|---|---|
+| SAST | Bandit (+ Ruff) | the `nextguard` Python code | fails the build |
+| SCA | `npm audit` on the lockfiles (`scripts/sca_gate.py`) | the vulnerable app (`next` 14.2.24) must carry **CVE-2025-29927** (GHSA-f82v-jwr5-mffw); the patched app (14.2.25) must not | fails the build if either is wrong |
+| DAST | OWASP ZAP 2.16 baseline scan against both running apps, plus a replay of the bypass header | passive findings (headers, cookies, info leaks) saved as HTML/JSON reports; the replay must return 200 on the vulnerable app and not 200 on the patched one | the replay fails the build; ZAP reports are artifacts |
+
+**What the SCA report shows** ([docs/sca-report.md](docs/sca-report.md)): upgrading to 14.2.25 removes CVE-2025-29927, but npm audit still lists **33 advisories against `next` 14.2.25**, including critical remote code execution in the Image Optimization API, all disclosed later. Patching the CVE a team was told about is not the same as being on a safe version; the real fix is the current patched line.

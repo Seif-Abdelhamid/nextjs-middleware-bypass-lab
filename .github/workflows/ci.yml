@@ -66,3 +66,53 @@ jobs:
         run: nextguard deps labs || echo "nextguard correctly flagged vulnerable manifests"
       - name: Scan sample logs (expected to flag attack lines)
         run: nextguard logs detection/samples/*.log --ignore-paired || echo "nextguard correctly flagged attack logs"
+
+  sca:
+    name: SCA gate (npm audit on lockfiles)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vulnerable app must carry CVE-2025-29927, patched app must not
+        run: python3 scripts/sca_gate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sca-report
+          path: docs/sca-report.md
+
+  dast:
+    name: DAST (OWASP ZAP baseline against both apps)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build and start both apps on localhost
+        run: |
+          for app in vulnerable-app:3001 patched-app:3002; do
+            dir=${app%%:*}; port=${app##*:}
+            (cd labs/$dir && npm ci --no-audit --no-fund && npx next build && (npx next start -H 127.0.0.1 -p $port > /tmp/$dir.log 2>&1 &))
+          done
+          for port in 3001 3002; do
+            for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:$port/ && break; sleep 2; done
+          done
+      - name: ZAP baseline scan (passive; reports, does not fail the build)
+        run: |
+          mkdir -p zap && chmod 777 zap
+          for t in vulnerable:3001 patched:3002; do
+            docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:2.16.0 \
+              zap-baseline.py -t http://127.0.0.1:${t##*:} -r zap-${t%%:*}.html -J zap-${t%%:*}.json -I
+          done
+      - name: Replay the bypass the way a DAST probe would
+        run: |
+          v=$(curl -s -o /dev/null -w '%{http_code}' -H 'x-middleware-subrequest: middleware:middleware:middleware:middleware:middleware' http://127.0.0.1:3001/dashboard)
+          p=$(curl -s -o /dev/null -w '%{http_code}' -H 'x-middleware-subrequest: middleware:middleware:middleware:middleware:middleware' http://127.0.0.1:3002/dashboard)
+          echo "vulnerable=$v patched=$p"; test "$v" = 200 && test "$p" != 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-reports
+          path: zap/
